@@ -1,6 +1,6 @@
 {
  "background_color": "#17181c",
- "description": "JCGS YouTube App",
+ "description": "Theater@Home",
  "display": "standalone",
  "icons": [
   {
@@ -16,10 +16,10 @@
    "purpose": "any"
   }
  ],
- "name": "JCGS",
+ "name": "Theater@Home",
  "orientation": "any",
  "scope": ".",
- "short_name": "JCGS",
+ "short_name": "Theater@Home",
  "start_url": ".",
  "theme_color": "#17181c"
 }
