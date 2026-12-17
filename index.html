@@ -254,8 +254,6 @@
       body.diwali2 .wheel .wg { color: #5e4306; }
       body.diwali2 .center-btn { background: radial-gradient(circle at 50% 40%, #fdf3c4 0%, #eec96a 60%, #c6982c 100%); box-shadow: 0 1px 3px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,250,220,0.95), inset 0 -2px 4px rgba(90,60,0,0.35); }
       body.diwali2 .center-btn .cb-lbl { color: #5e4306; }      
-      .logo-banner { background: #000; text-align: center; padding: 2.5cqw 4cqw; flex: none; }
-      .logo-banner img { width: 78%; max-height: 42cqw; object-fit: contain; display: block; margin: 0 auto; }
       .hidden { display: none !important; }
     </style>
   </head>
@@ -286,7 +284,6 @@
                   <span id="appVersion" class="app-version" aria-label="App version"></span>
                 </span>
               </div>
-              <div class="logo-banner hidden" id="logoBanner"><img src="logo.png?v=6" alt="Theatre @Home — Feel the sound.. Imagine - Invent - Integrate" /></div>
               <div class="rows" id="rows"></div>
               <p class="menu-note hidden" id="menuNote"></p>
             </div>
@@ -330,7 +327,7 @@
     <script>
     "use strict";
     /* ============================ channel ============================ */
-    var APP_VERSION = "v0.6";
+    var APP_VERSION = "v0.7";
       var CHANNEL_ID = "UC1C7YIULB-Rj-9A1l62ajrA";
     var UPLOADS_PLAYLIST = "UU1C7YIULB-Rj-9A1l62ajrA"; /* channel uploads = UU + channel id minus UC */
     var STREAMS_PLAYLIST = "UULV1C7YIULB-Rj-9A1l62ajrA"; /* "Live streams" — the channel's stream recordings */
@@ -1421,7 +1418,6 @@ var items = [];
       }
       if (isNP) { renderNowPlaying(); return; }
       $("lcdTitle").textContent = s.kind === "events" ? "JCGS Events" : (s.kind === "videosList" ? "Videos" : (s.kind === "playlists" ? "Playlists" : (s.kind === "favorites" ? "Favorites" : (s.kind === "settings" ? "Settings" : "Theatre@home speakers"))));
-      $("logoBanner").classList.toggle("hidden", s.kind !== "menu");
       $("menuNote").classList.add("hidden");
       $("menuNote").textContent = "";
       currentItems = buildItems();

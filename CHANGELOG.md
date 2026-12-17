@@ -6,6 +6,11 @@ does not carry over. Every release from here gets an entry below, newest
 first, and the version shown in the app header (`APP_VERSION` in
 `index.html`) is bumped to match.
 
+## v0.7 — 2026-12-17
+- Logo banner removed from the player screen (owner: logo is for the
+  phone home-screen webapp icon only). Favicon/home-screen icons
+  from v0.6 stay.
+
 ## v0.6 — 2026-12-17
 - New Theatre @Home logo (owner-supplied, tagline corrected to
   "Imagine - Invent - Integrate"): shown as a banner on the home
