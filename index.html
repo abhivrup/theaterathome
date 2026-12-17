@@ -102,8 +102,13 @@
       }
       .player-host { position: absolute; inset: 0; background: #000; }
       .player-host iframe { width: 100%; height: 100%; display: block; }
-      .doc-host { position: absolute; inset: 0; background: #fff; }
-      .doc-host iframe { width: 100%; height: 100%; display: block; border: 0; }
+      .pages-host { position: absolute; inset: 0; background: #111; overflow: hidden; }
+      .pages-host .pg-scroll { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+      .pages-host.zoomed .pg-scroll { overflow: auto; display: block; }
+      .pages-host img { width: 100%; height: auto; display: block; }
+      .pages-host.zoomed img { width: 220%; max-width: none; }
+      .pg-counter { position: absolute; right: 2.5cqw; bottom: 2.5cqw; z-index: 5; background: rgba(0,0,0,0.65); color: #fff; font-size: 3.6cqw; font-weight: 600; padding: 0.8cqw 2.4cqw; border-radius: 999px; pointer-events: none; }
+      .pg-hint { position: absolute; left: 2.5cqw; bottom: 2.5cqw; z-index: 5; background: rgba(0,0,0,0.55); color: #fff; font-size: 3.3cqw; padding: 0.8cqw 2.4cqw; border-radius: 999px; pointer-events: none; }
       .screen-layer { position: absolute; inset: 0; display: flex; flex-direction: column; }
       .lcd-header {
         display: flex;
@@ -241,7 +246,11 @@
         <div class="bezel">
           <div class="lcd" id="lcd">
             <div class="player-host hidden" id="playerHost"></div>
-            <div class="doc-host hidden" id="docHost"></div>
+            <div class="pages-host hidden" id="pagesHost">
+              <div class="pg-scroll" id="pgScroll"><img id="pgImg" alt="Brochure page" /></div>
+              <span class="pg-hint">MENU/&#8617; back &middot; SELECT zoom</span>
+              <span class="pg-counter" id="pgCounter"></span>
+            </div>
 
             <div class="screen-layer" id="listScreen">
               <div class="lcd-header">
@@ -294,7 +303,7 @@
     <script>
     "use strict";
     /* ============================ channel ============================ */
-    var APP_VERSION = "v0.2";
+    var APP_VERSION = "v0.3";
       var CHANNEL_ID = "UC1C7YIULB-Rj-9A1l62ajrA";
     var UPLOADS_PLAYLIST = "UU1C7YIULB-Rj-9A1l62ajrA"; /* channel uploads = UU + channel id minus UC */
     var STREAMS_PLAYLIST = "UULV1C7YIULB-Rj-9A1l62ajrA"; /* "Live streams" — the channel's stream recordings */
@@ -304,11 +313,26 @@
     var URL_STREAMS = "https://m.youtube.com/@JCGSLive/streams";
     var URL_PLAYLISTS = "https://m.youtube.com/@JCGSLive/playlists";
     var CHANNEL_NAME = "Theatre@home speakers";
-    /* Experiment (v0.2): first menu item opens this Google Drive
-       brochure inside the LCD. MENU/↩ on the wheel pops back to the
-       menu. The /preview form is the embeddable Drive viewer. */
-    var IN_WALL_DOC_URL = "https://drive.google.com/file/d/1dwA9SzNx-onW0qgyUZdP1vS79QhPD8OE/preview";
-    function openDoc(url, title) { push({ kind: "doc", url: url, title: title }); }
+    /* v0.3: first menu item opens the MAGNA brochure as page images
+       inside the LCD (the source PDF is 142 MB / 60 pages — too large
+       for Drive preview). Wheel scroll and Next/Previous flip pages,
+       SELECT toggles zoom, MENU/↩ pops back to the menu. */
+    var IN_WALL_PAGES = { base: "brochure/inwall/page-", count: 60 };
+    function openPages(cfg, title) {
+      push({ kind: "pages", base: cfg.base, count: cfg.count, title: title, page: 0, zoomed: false });
+    }
+    function pageUrl(scr, i) {
+      return scr.base + (i + 1 < 10 ? "0" : "") + (i + 1) + ".jpg";
+    }
+    function flipPage(dir) {
+      var scr = screen();
+      if (scr.kind !== "pages") return;
+      var next = Math.min(scr.count - 1, Math.max(0, scr.page + dir));
+      if (next === scr.page) return;
+      scr.page = next;
+      scr.zoomed = false;
+      render();
+    }
 
     function $(id) { return document.getElementById(id); }
     function fmtTime(sec) {
@@ -1315,7 +1339,7 @@ var items = [];
       }
       if (screen().kind !== "menu") return null;
       return [
-        { label: "Unique In wall speakers", chevron: true, action: function () { openDoc(IN_WALL_DOC_URL, "Unique In wall speakers"); } },
+        { label: "Unique In wall speakers", chevron: true, action: function () { openPages(IN_WALL_PAGES, "Unique In wall speakers"); } },
         { label: "Unique In ceiling speakers", chevron: true, action: function () {} },
         { label: "Unique Floor stand speakers", chevron: true, action: function () {} },
         { label: "Unique Outdoor speaker", chevron: true, action: function () {} }
@@ -1329,30 +1353,23 @@ var items = [];
     function render() {
       var s = screen();
       var isNP = s.kind === "nowPlaying";
-      var isDoc = s.kind === "doc";
+      var isDoc = s.kind === "pages";
       $("playerHost").classList.toggle("hidden", !isNP);
-      $("docHost").classList.toggle("hidden", !isDoc);
+      $("pagesHost").classList.toggle("hidden", !isDoc);
       $("listScreen").classList.toggle("hidden", isNP || isDoc);
       $("npOverlay").classList.toggle("hidden", !isNP);
       syncPlayingUi();
       if (isDoc) {
-        var host = $("docHost");
-        if (host.getAttribute("data-url") !== s.url) {
-          host.setAttribute("data-url", s.url);
-          host.innerHTML = "";
-          var fr = document.createElement("iframe");
-          fr.src = s.url;
-          fr.title = s.title || "Document";
-          fr.setAttribute("allow", "autoplay");
-          host.appendChild(fr);
-        }
+        $("pagesHost").classList.toggle("zoomed", !!s.zoomed);
+        var img = $("pgImg");
+        var url = pageUrl(s, s.page);
+        if (img.getAttribute("src") !== url) img.setAttribute("src", url);
+        $("pgCounter").textContent = (s.page + 1) + " / " + s.count;
+        /* Preload neighbours so flipping feels instant. */
+        [s.page - 1, s.page + 1].forEach(function (i) {
+          if (i >= 0 && i < s.count) { var pre = new Image(); pre.src = pageUrl(s, i); }
+        });
         return;
-      }
-      if ($("docHost").getAttribute("data-url")) {
-        /* Left the doc screen: unload it so re-entering reloads fresh
-           and nothing keeps running behind the menu. */
-        $("docHost").removeAttribute("data-url");
-        $("docHost").innerHTML = "";
       }
       if (isNP) { renderNowPlaying(); return; }
       $("lcdTitle").textContent = s.kind === "events" ? "JCGS Events" : (s.kind === "videosList" ? "Videos" : (s.kind === "playlists" ? "Playlists" : (s.kind === "favorites" ? "Favorites" : (s.kind === "settings" ? "Settings" : "Theatre@home speakers"))));
@@ -1505,7 +1522,7 @@ var items = [];
     });
     function onCenterHold() {
       click();
-      if (screen().kind === "doc") return;
+      if (screen().kind === "pages") return;
       if (screen().kind === "nowPlaying") {
         if (mode && mode !== "live") {
           var id = currentVideoId();
@@ -1524,7 +1541,7 @@ var items = [];
       if (screen().kind === "videosList") ensureVideoTitlesNear(getSel());
     }
     function onScrollStep(dir) {
-      if (screen().kind === "doc") return;
+      if (screen().kind === "pages") { click(); flipPage(dir); return; }
       if (screen().kind === "nowPlaying") {
         if (mode) {
           volume = Math.min(100, Math.max(0, volume + dir * 4));
@@ -1538,7 +1555,12 @@ var items = [];
     }
     function onCenter() {
       click();
-      if (screen().kind === "doc") return;
+      if (screen().kind === "pages") {
+        screen().zoomed = !screen().zoomed;
+        render();
+        $("pgScroll").scrollTop = 0; $("pgScroll").scrollLeft = 0;
+        return;
+      }
       if (screen().kind === "nowPlaying") { togglePlay(); return; }
       var item = currentItems && currentItems[getSel()];
       if (item) item.action();
@@ -1558,17 +1580,17 @@ var items = [];
        visible. */
     function onPrev() {
       click();
-      if (screen().kind === "doc") return;
+      if (screen().kind === "pages") { flipPage(-1); return; }
       if (screen().kind === "nowPlaying") stepTrack(-1);
       else moveSelection(-1);
     }
     function onNext() {
       click();
-      if (screen().kind === "doc") return;
+      if (screen().kind === "pages") { flipPage(1); return; }
       if (screen().kind === "nowPlaying") stepTrack(1);
       else moveSelection(1);
     }
-    function onPlayPause() { click(); if (screen().kind === "doc") return; togglePlay(); }
+    function onPlayPause() { click(); if (screen().kind === "pages") return; togglePlay(); }
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { onScrollStep(1); e.preventDefault(); }
@@ -1577,6 +1599,12 @@ var items = [];
       else if (e.key === "Escape" || e.key === "Backspace") { onMenuBtn(); e.preventDefault(); }
     });
 
+    $("pgImg").addEventListener("click", function () {
+      if (screen().kind !== "pages") return;
+      screen().zoomed = !screen().zoomed;
+      render();
+      $("pgScroll").scrollTop = 0; $("pgScroll").scrollLeft = 0;
+    });
     $("appVersion").textContent = APP_VERSION;
       render();
     try { prefetchLiveId(); } catch (e) {}
