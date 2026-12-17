@@ -4,13 +4,13 @@
  "display": "standalone",
  "icons": [
   {
-   "src": "icon-512.png",
+   "src": "icon-512.png?v=6",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-180.png",
+   "src": "icon-180.png?v=6",
    "sizes": "180x180",
    "type": "image/png",
    "purpose": "any"

@@ -6,6 +6,12 @@ does not carry over. Every release from here gets an entry below, newest
 first, and the version shown in the app header (`APP_VERSION` in
 `index.html`) is bumped to match.
 
+## v0.6 — 2026-12-17
+- New Theatre @Home logo (owner-supplied, tagline corrected to
+  "Imagine - Invent - Integrate"): shown as a banner on the home
+  menu, and as the favicon / home-screen icon (replacing the copied
+  JCGS icon). Icon URLs cache-busted with ?v=6.
+
 ## v0.5 — 2026-12-17
 - Fix: full-screen brochure now has its own control bar (‹ prev,
   page count, next ›, ✕ exit) since the wheel is covered in
