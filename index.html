@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Theater@Home" />
+    <meta name="apple-mobile-web-app-title" content="Theatre@home speakers" />
     <meta name="theme-color" content="#17181c" />
     <!-- YouTube's embedded player must identify itself via the HTTP Referer
          header; a suppressed referer makes every video fail with "Error 153:
@@ -49,7 +49,7 @@
                                           body script, shown in the header) — bump both together. */
       (function(){try{var s=/(^|\.)github\.io$/.test(location.hostname)?'app':'test';var i=new Image();i.src='https://script.google.com/macros/s/AKfycbxaacsEj3Akm3wA_ZLul07Mm3PSpvUTEWjIySQdvN9JiAtrq-l79sU8l6-y1SRItGDo/exec?s='+s+'&v=v1.15&t='+Date.now();}catch(e){}})();
     </script>
-    <title>Theater@Home</title>
+    <title>Theatre@home speakers</title>
     <style>
       :root { color-scheme: dark; }
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -250,14 +250,14 @@
 
             <div class="screen-layer" id="listScreen">
               <div class="lcd-header">
-                <span class="ttl" id="lcdTitle">Theater@Home</span>
+                <span class="ttl" id="lcdTitle">Theatre@home speakers</span>
                 <span class="icons">
                   <span id="playingIcon" class="hidden" style="font-size:3.4cqw" aria-label="Playing">▶</span>
                   <span id="appVersion" class="app-version" aria-label="App version"></span>
                 </span>
               </div>
               <div class="rows" id="rows"></div>
-              <p class="menu-note" id="menuNote">Jain Center of Greater Sacramento — live darshan, aarti, pravachan &amp; bhakti from the Sacramento derasar.</p>
+              <p class="menu-note hidden" id="menuNote"></p>
             </div>
 
             <div class="np-overlay hidden" id="npOverlay">
@@ -308,7 +308,7 @@
     var URL_HOME = "https://m.youtube.com/@JCGSLive";
     var URL_STREAMS = "https://m.youtube.com/@JCGSLive/streams";
     var URL_PLAYLISTS = "https://m.youtube.com/@JCGSLive/playlists";
-    var CHANNEL_NAME = "Jain Center of Greater Sacramento";
+    var CHANNEL_NAME = "Theatre@home speakers";
 
     function $(id) { return document.getElementById(id); }
     function fmtTime(sec) {
@@ -1315,15 +1315,10 @@ var items = [];
       }
       if (screen().kind !== "menu") return null;
       return [
-        { label: "Live Darshan / Live Event", chevron: true, action: function () { startLive(); } },
-        { label: "JCGS Events", chevron: true, action: function () { openEventsList(); } },
-        { label: "Reels", chevron: true, action: function () { startMode("shorts"); } },
-        { label: "Playlists", chevron: true, action: function () { openPlaylistsList(); } },
-        { label: "Videos", chevron: true, action: function () { openVideosList(); } },
-        { label: "Favorites", chevron: true, action: function () { openFavoritesList(); } },
-        { label: "YouTube Channel", right: "Open", action: function () { openExternal(URL_HOME); } },
-        { label: "Now Playing", chevron: true, action: function () { push({ kind: "nowPlaying" }); } },
-        { label: "Settings", chevron: true, action: function () { openSettings(); } }
+        { label: "Unique In wall speakers", chevron: true, action: function () {} },
+        { label: "Unique In ceiling speakers", chevron: true, action: function () {} },
+        { label: "Unique Floor stand speakers", chevron: true, action: function () {} },
+        { label: "Unique Outdoor speaker", chevron: true, action: function () {} }
       ];
     }
 
@@ -1339,11 +1334,9 @@ var items = [];
       $("npOverlay").classList.toggle("hidden", !isNP);
       syncPlayingUi();
       if (isNP) { renderNowPlaying(); return; }
-      $("lcdTitle").textContent = s.kind === "events" ? "JCGS Events" : (s.kind === "videosList" ? "Videos" : (s.kind === "playlists" ? "Playlists" : (s.kind === "favorites" ? "Favorites" : (s.kind === "settings" ? "Settings" : "Theater@Home"))));
-      $("menuNote").classList.toggle("hidden", s.kind !== "menu");
-      if (s.kind === "menu") {
-  $("menuNote").textContent = "Jain Center of Greater Sacramento — live darshan, aarti, pravachan & bhakti from the Sacramento derasar.";
-}
+      $("lcdTitle").textContent = s.kind === "events" ? "JCGS Events" : (s.kind === "videosList" ? "Videos" : (s.kind === "playlists" ? "Playlists" : (s.kind === "favorites" ? "Favorites" : (s.kind === "settings" ? "Settings" : "Theatre@home speakers"))));
+      $("menuNote").classList.add("hidden");
+      $("menuNote").textContent = "";
       currentItems = buildItems();
       var rowsEl = $("rows");
       rowsEl.innerHTML = "";

@@ -1,6 +1,6 @@
 {
  "background_color": "#17181c",
- "description": "Theater@Home",
+ "description": "Theatre@home speakers",
  "display": "standalone",
  "icons": [
   {
@@ -16,10 +16,10 @@
    "purpose": "any"
   }
  ],
- "name": "Theater@Home",
+ "name": "Theatre@home speakers",
  "orientation": "any",
  "scope": ".",
- "short_name": "Theater@Home",
+ "short_name": "Theatre@home speakers",
  "start_url": ".",
  "theme_color": "#17181c"
 }
