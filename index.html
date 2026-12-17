@@ -119,6 +119,13 @@
       .pages-host.fs .pg-fs-btn { width: 44px; height: 44px; font-size: 22px; right: 12px; top: 12px; }
       .pages-host.fs .pg-counter { font-size: 15px; right: 12px; bottom: 12px; padding: 4px 12px; }
       .pages-host.fs .pg-hint { font-size: 13px; left: 12px; bottom: 12px; padding: 4px 12px; }
+      /* Full-screen control bar: the wheel is covered in full-screen,
+         so prev/next/exit must live on the page itself. */
+      .pg-bar { display: none; }
+      .pages-host.fs .pg-bar { display: flex; position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 7; gap: 10px; align-items: center; background: rgba(0,0,0,0.65); border-radius: 999px; padding: 8px 14px; }
+      .pg-bar button { background: rgba(255,255,255,0.16); color: #fff; border: 0; border-radius: 999px; min-width: 52px; height: 44px; font-size: 20px; cursor: pointer; padding: 0 14px; }
+      .pg-bar .pg-bar-count { color: #fff; font-size: 15px; font-weight: 600; min-width: 64px; text-align: center; }
+      .pages-host.fs .pg-hint, .pages-host.fs .pg-counter { display: none; }
       .screen-layer { position: absolute; inset: 0; display: flex; flex-direction: column; }
       .lcd-header {
         display: flex;
@@ -259,8 +266,14 @@
             <div class="pages-host hidden" id="pagesHost">
               <div class="pg-scroll" id="pgScroll"><img id="pgImg" alt="Brochure page" /></div>
               <button class="pg-fs-btn" id="pgFsBtn" aria-label="Full screen">&#9974;</button>
-              <span class="pg-hint">SELECT zoom &middot; &#9974; full screen</span>
+              <span class="pg-hint">Swipe / tap sides to flip &middot; centre zoom</span>
               <span class="pg-counter" id="pgCounter"></span>
+              <div class="pg-bar" id="pgBar">
+                <button id="pgPrevBtn" aria-label="Previous page">&#8249;</button>
+                <span class="pg-bar-count" id="pgBarCount"></span>
+                <button id="pgNextBtn" aria-label="Next page">&#8250;</button>
+                <button id="pgExitBtn" aria-label="Exit full screen">&#10005;</button>
+              </div>
             </div>
 
             <div class="screen-layer" id="listScreen">
@@ -314,7 +327,7 @@
     <script>
     "use strict";
     /* ============================ channel ============================ */
-    var APP_VERSION = "v0.4";
+    var APP_VERSION = "v0.5";
       var CHANNEL_ID = "UC1C7YIULB-Rj-9A1l62ajrA";
     var UPLOADS_PLAYLIST = "UU1C7YIULB-Rj-9A1l62ajrA"; /* channel uploads = UU + channel id minus UC */
     var STREAMS_PLAYLIST = "UULV1C7YIULB-Rj-9A1l62ajrA"; /* "Live streams" — the channel's stream recordings */
@@ -1396,6 +1409,7 @@ var items = [];
         var url = pageUrl(s, s.page);
         if (img.getAttribute("src") !== url) img.setAttribute("src", url);
         $("pgCounter").textContent = (s.page + 1) + " / " + s.count;
+        $("pgBarCount").textContent = (s.page + 1) + " / " + s.count;
         /* Preload neighbours so flipping feels instant. */
         [s.page - 1, s.page + 1].forEach(function (i) {
           if (i >= 0 && i < s.count) { var pre = new Image(); pre.src = pageUrl(s, i); }
@@ -1638,8 +1652,38 @@ var items = [];
     document.addEventListener("fullscreenchange", function () {
       if (!document.fullscreenElement) $("pagesHost").classList.remove("fs");
     });
-    $("pgImg").addEventListener("click", function () {
+    $("pgPrevBtn").addEventListener("click", function (e) { e.stopPropagation(); flipPage(-1); });
+    $("pgNextBtn").addEventListener("click", function (e) { e.stopPropagation(); flipPage(1); });
+    $("pgExitBtn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (pagesFullscreen()) togglePagesFullscreen();
+    });
+    /* Swipe left/right flips pages; tap left/right third flips,
+       tap centre toggles zoom. Works in and out of full-screen. */
+    var pgTouchX = null, pgTouchY = null, pgSwiped = false;
+    $("pagesHost").addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return;
+      pgTouchX = e.touches[0].clientX; pgTouchY = e.touches[0].clientY; pgSwiped = false;
+    }, { passive: true });
+    $("pagesHost").addEventListener("touchend", function (e) {
+      if (pgTouchX === null || screen().kind !== "pages" || screen().zoomed) { pgTouchX = null; return; }
+      var dx = e.changedTouches[0].clientX - pgTouchX;
+      var dy = e.changedTouches[0].clientY - pgTouchY;
+      pgTouchX = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        pgSwiped = true;
+        flipPage(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+    $("pgImg").addEventListener("click", function (e) {
       if (screen().kind !== "pages") return;
+      if (pgSwiped) { pgSwiped = false; return; }
+      if (!screen().zoomed) {
+        var r = $("pagesHost").getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width;
+        if (x < 0.3) { flipPage(-1); return; }
+        if (x > 0.7) { flipPage(1); return; }
+      }
       screen().zoomed = !screen().zoomed;
       render();
       $("pgScroll").scrollTop = 0; $("pgScroll").scrollLeft = 0;

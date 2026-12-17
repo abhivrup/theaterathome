@@ -6,6 +6,13 @@ does not carry over. Every release from here gets an entry below, newest
 first, and the version shown in the app header (`APP_VERSION` in
 `index.html`) is bumped to match.
 
+## v0.5 — 2026-12-17
+- Fix: full-screen brochure now has its own control bar (‹ prev,
+  page count, next ›, ✕ exit) since the wheel is covered in
+  full-screen. Swipe left/right flips pages, tapping the left/right
+  third of the page flips, tapping the centre zooms — in and out of
+  full-screen.
+
 ## v0.4 — 2026-12-17
 - Brochure viewer gains full-screen mode: tap the ⛶ button (top-right
   of the page) or press play/pause on the wheel. MENU/↩ exits
