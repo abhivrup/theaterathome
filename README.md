@@ -1,11 +1,17 @@
-# theaterathome
+# theaterathome — Theatre@home speakers
 
-Private starting point copied from the JCGS YouTube iPod-style app
-(`abhivrup/jcgs-live`, production v1.15, index.html sha256
-58a0f7e90ad46e4cfe58a149c4b4e36bf0780e5abb58e17161db5f39cd436486)
-on 2026-12-15.
+Live: https://abhivrup.github.io/theaterathome/
+Repo: https://github.com/abhivrup/theaterathome (public; GitHub Pages
+deploys from `main` / root, so every push to `main` goes live)
 
-Contents are an exact copy of the live app files at copy time:
-`index.html`, `icon-180.png`, `icon-512.png`, `manifest.webmanifest`.
+iPod-style web app for Theatre@home speakers. Started 2026-12-15 as a
+copy of the JCGS YouTube iPod app; versioning reset to **v0.1** on
+2026-12-17 — see `CHANGELOG.md` for release history. The version shown
+in the app header is `APP_VERSION` in `index.html`; bump it and add a
+changelog entry with every release.
 
-Not deployed. To be adapted for Theater@Home.
+Current menu (v0.1, labels only, content to come):
+Unique In wall speakers · Unique In ceiling speakers ·
+Unique Floor stand speakers · Unique Outdoor speaker
+
+Do not touch `abhivrup/jcgs-live`; it is a separate production app.

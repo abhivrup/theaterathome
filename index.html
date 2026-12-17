@@ -41,14 +41,6 @@
         } catch (e) { /* stay framed rather than break the page */ }
       })();
     </script>
-    <script>
-      /* Invisible app-open counter: one fire-and-forget ping per load.
-               Production opens (github.io) count as "app"; anything else
-                        counts as "test". No UI, no logging, silent on any failure.
-                                 The "v" value below must match APP_VERSION (defined in the
-                                          body script, shown in the header) — bump both together. */
-      (function(){try{var s=/(^|\.)github\.io$/.test(location.hostname)?'app':'test';var i=new Image();i.src='https://script.google.com/macros/s/AKfycbxaacsEj3Akm3wA_ZLul07Mm3PSpvUTEWjIySQdvN9JiAtrq-l79sU8l6-y1SRItGDo/exec?s='+s+'&v=v1.15&t='+Date.now();}catch(e){}})();
-    </script>
     <title>Theatre@home speakers</title>
     <style>
       :root { color-scheme: dark; }
@@ -299,7 +291,7 @@
     <script>
     "use strict";
     /* ============================ channel ============================ */
-    var APP_VERSION = "v1.15";
+    var APP_VERSION = "v0.1";
       var CHANNEL_ID = "UC1C7YIULB-Rj-9A1l62ajrA";
     var UPLOADS_PLAYLIST = "UU1C7YIULB-Rj-9A1l62ajrA"; /* channel uploads = UU + channel id minus UC */
     var STREAMS_PLAYLIST = "UULV1C7YIULB-Rj-9A1l62ajrA"; /* "Live streams" — the channel's stream recordings */
