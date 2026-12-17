@@ -109,6 +109,16 @@
       .pages-host.zoomed img { width: 220%; max-width: none; }
       .pg-counter { position: absolute; right: 2.5cqw; bottom: 2.5cqw; z-index: 5; background: rgba(0,0,0,0.65); color: #fff; font-size: 3.6cqw; font-weight: 600; padding: 0.8cqw 2.4cqw; border-radius: 999px; pointer-events: none; }
       .pg-hint { position: absolute; left: 2.5cqw; bottom: 2.5cqw; z-index: 5; background: rgba(0,0,0,0.55); color: #fff; font-size: 3.3cqw; padding: 0.8cqw 2.4cqw; border-radius: 999px; pointer-events: none; }
+      .pg-fs-btn { position: absolute; right: 2.5cqw; top: 2.5cqw; z-index: 6; background: rgba(0,0,0,0.65); color: #fff; border: 0; font-size: 4.6cqw; line-height: 1; width: 9cqw; height: 9cqw; border-radius: 999px; cursor: pointer; }
+      /* Full-screen brochure: native Fullscreen API where available,
+         plus this fixed overlay fallback (iPhone Safari has no element
+         fullscreen). Rotate the phone for a full landscape page. */
+      .pages-host.fs { position: fixed; inset: 0; z-index: 9999; }
+      .pages-host.fs img { width: 100%; height: 100%; object-fit: contain; }
+      .pages-host.fs.zoomed img { width: 220%; height: auto; object-fit: initial; }
+      .pages-host.fs .pg-fs-btn { width: 44px; height: 44px; font-size: 22px; right: 12px; top: 12px; }
+      .pages-host.fs .pg-counter { font-size: 15px; right: 12px; bottom: 12px; padding: 4px 12px; }
+      .pages-host.fs .pg-hint { font-size: 13px; left: 12px; bottom: 12px; padding: 4px 12px; }
       .screen-layer { position: absolute; inset: 0; display: flex; flex-direction: column; }
       .lcd-header {
         display: flex;
@@ -248,7 +258,8 @@
             <div class="player-host hidden" id="playerHost"></div>
             <div class="pages-host hidden" id="pagesHost">
               <div class="pg-scroll" id="pgScroll"><img id="pgImg" alt="Brochure page" /></div>
-              <span class="pg-hint">MENU/&#8617; back &middot; SELECT zoom</span>
+              <button class="pg-fs-btn" id="pgFsBtn" aria-label="Full screen">&#9974;</button>
+              <span class="pg-hint">SELECT zoom &middot; &#9974; full screen</span>
               <span class="pg-counter" id="pgCounter"></span>
             </div>
 
@@ -303,7 +314,7 @@
     <script>
     "use strict";
     /* ============================ channel ============================ */
-    var APP_VERSION = "v0.3";
+    var APP_VERSION = "v0.4";
       var CHANNEL_ID = "UC1C7YIULB-Rj-9A1l62ajrA";
     var UPLOADS_PLAYLIST = "UU1C7YIULB-Rj-9A1l62ajrA"; /* channel uploads = UU + channel id minus UC */
     var STREAMS_PLAYLIST = "UULV1C7YIULB-Rj-9A1l62ajrA"; /* "Live streams" — the channel's stream recordings */
@@ -323,6 +334,22 @@
     }
     function pageUrl(scr, i) {
       return scr.base + (i + 1 < 10 ? "0" : "") + (i + 1) + ".jpg";
+    }
+    function pagesFullscreen() {
+      return $("pagesHost").classList.contains("fs") || !!document.fullscreenElement;
+    }
+    function togglePagesFullscreen() {
+      var host = $("pagesHost");
+      if (pagesFullscreen()) {
+        host.classList.remove("fs");
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+        return;
+      }
+      host.classList.add("fs");
+      if (host.requestFullscreen) {
+        var pr = host.requestFullscreen();
+        if (pr && pr.catch) pr.catch(function () { /* overlay fallback stays */ });
+      }
     }
     function flipPage(dir) {
       var scr = screen();
@@ -1359,6 +1386,10 @@ var items = [];
       $("listScreen").classList.toggle("hidden", isNP || isDoc);
       $("npOverlay").classList.toggle("hidden", !isNP);
       syncPlayingUi();
+      if (!isDoc && $("pagesHost").classList.contains("fs")) {
+        $("pagesHost").classList.remove("fs");
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      }
       if (isDoc) {
         $("pagesHost").classList.toggle("zoomed", !!s.zoomed);
         var img = $("pgImg");
@@ -1567,6 +1598,7 @@ var items = [];
     }
     function onMenuBtn() {
       click();
+      if (screen().kind === "pages" && pagesFullscreen()) { togglePagesFullscreen(); return; }
       /* Backing out of Live Darshan tears all live playback down
          (see teardownLivePlayback) instead of leaving the live
          player, its probe/harvest machinery, and its timers running
@@ -1590,7 +1622,7 @@ var items = [];
       if (screen().kind === "nowPlaying") stepTrack(1);
       else moveSelection(1);
     }
-    function onPlayPause() { click(); if (screen().kind === "pages") return; togglePlay(); }
+    function onPlayPause() { click(); if (screen().kind === "pages") { togglePagesFullscreen(); return; } togglePlay(); }
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { onScrollStep(1); e.preventDefault(); }
@@ -1599,6 +1631,13 @@ var items = [];
       else if (e.key === "Escape" || e.key === "Backspace") { onMenuBtn(); e.preventDefault(); }
     });
 
+    $("pgFsBtn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (screen().kind === "pages") togglePagesFullscreen();
+    });
+    document.addEventListener("fullscreenchange", function () {
+      if (!document.fullscreenElement) $("pagesHost").classList.remove("fs");
+    });
     $("pgImg").addEventListener("click", function () {
       if (screen().kind !== "pages") return;
       screen().zoomed = !screen().zoomed;
